@@ -21,8 +21,5 @@ public class Doctor {
     private String specialization;
 
     @OneToMany(mappedBy = "doctor")
-    private List<Patient> patients;
-
-    @OneToMany(mappedBy = "doctor")
     private List<Appointment> appointments;
 }

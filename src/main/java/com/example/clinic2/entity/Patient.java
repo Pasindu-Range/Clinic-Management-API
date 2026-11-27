@@ -18,12 +18,8 @@ public class Patient {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private int age;
-    private int phone;
-
-    @ManyToOne
-    @JoinColumn(name= "doctor_id")
-    private Doctor doctor;
+    private Integer age;
+    private String phone;
 
     @OneToMany(mappedBy = "patient")
     private List<Appointment> appointments;

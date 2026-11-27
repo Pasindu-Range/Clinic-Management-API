@@ -12,32 +12,40 @@ import java.util.List;
 
 public class AppointmentMapper {
 
-    public static AppointmentResponseDto toDto(Appointment appointment){
-        return new AppointmentResponseDto(appointment.getId(),appointment.getDoctor().getName(),appointment.getPatient().getName(),appointment.getAppointmentDate(), appointment.getReason(),appointment.getAppointmentStatus());
+    public static AppointmentResponseDto toDto(Appointment appointment) {
+        return new AppointmentResponseDto(
+                appointment.getId(),
+                appointment.getDoctor().getId(),
+                appointment.getDoctor().getName(),
+                appointment.getPatient().getId(),
+                appointment.getPatient().getName(),
+                appointment.getAppointmentDate(),
+                appointment.getStartTime(),
+                appointment.getReason(),
+                appointment.getAppointmentStatus()
+        );
     }
-    public static List<AppointmentResponseDto> toDtoList(List<Appointment> appointments){
+
+    public static List<AppointmentResponseDto> toDtoList(List<Appointment> appointments) {
         return appointments.stream()
                 .map(AppointmentMapper::toDto).toList();
     }
 
-    public static Appointment toEntity(Patient patient, Doctor doctor, AppointmentCreateDto dto){
+    public static Appointment toEntity(Patient patient, Doctor doctor, AppointmentCreateDto dto) {
         Appointment ap = new Appointment();
         ap.setDoctor(doctor);
         ap.setPatient(patient);
         ap.setAppointmentDate(dto.getDate());
+        ap.setStartTime(dto.getTime());
         ap.setReason(dto.getReason());
-
         ap.setAppointmentStatus(AppointmentStatus.BOOKED);
-
         return ap;
     }
 
     public static void rescheduleAppointment(
             Appointment appointment,
-            AppointmentUpdateDto dto)
-    {
-
+            AppointmentUpdateDto dto) {
         appointment.setAppointmentDate(dto.getDate());
-
+        appointment.setStartTime(dto.getTime());
     }
 }

@@ -10,7 +10,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PatientResponseDto {
+    private Long id;
     private String name;
-    private int age;
-    private int phone;
+    private Integer age;
+    private String phone;
 }

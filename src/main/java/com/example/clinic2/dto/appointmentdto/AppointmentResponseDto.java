@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -14,9 +15,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class AppointmentResponseDto {
     private Long id;
+    private Long doctorId;
     private String doctorName;
+    private Long patientId;
     private String patientName;
     private LocalDate date;
+    private LocalTime time;
     private String reason;
     private AppointmentStatus appointmentStatus;
 }

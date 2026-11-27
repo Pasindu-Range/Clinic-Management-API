@@ -1,29 +1,33 @@
 package com.example.clinic2.dto.appointmentdto;
 
-import com.example.clinic2.entity.AppointmentStatus;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-
+import java.time.LocalTime;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class AppointmentCreateDto {
-    @NotNull(message ="Can't be empty")
+    @NotNull(message = "Doctor ID is required.")
     private Long doctorId;
-    @NotNull(message = "Can't be empty.")
+
     private Long patientId;
-    @NotNull(message = "Date should added.")
+
+    @NotNull(message = "Date is required.")
+    @FutureOrPresent(message = "Appointment date must be today or in the future.")
     private LocalDate date;
+
+    @NotNull(message = "Time is required.")
+    private LocalTime time;
+
+    @Size(max = 500, message = "Reason must be at most 500 characters.")
     private String reason;
-
-    private AppointmentStatus appointmentStatus;
-
 }

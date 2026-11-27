@@ -9,7 +9,7 @@ import java.util.List;
 public class PatientMapper {
 
     public static PatientResponseDto toDto(Patient patient){
-        return new PatientResponseDto(patient.getName(), patient.getAge(), patient.getPhone());
+        return new PatientResponseDto(patient.getId(), patient.getName(), patient.getAge(), patient.getPhone());
     }
 
     public static List<PatientResponseDto> toDtoList(List<Patient> patients){
