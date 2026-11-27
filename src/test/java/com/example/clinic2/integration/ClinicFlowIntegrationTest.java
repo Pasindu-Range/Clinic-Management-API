@@ -17,7 +17,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -150,6 +154,50 @@ class ClinicFlowIntegrationTest {
         mockMvc.perform(patch("/api/v1/appointments/" + apptId + "/cancel")
                         .header("Authorization", "Bearer " + docToken))
                 .andExpect(status().isNoContent());
+
+        // 9. Concurrency: 5 simultaneous bookings for the same doctor/date/time -> 1 succeeds (201), 4 fail (409)
+        LocalDate concurrentDate = LocalDate.now().plusDays(3);
+        int threads = 5;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Integer>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threads; i++) {
+            final String token = (i % 2 == 0) ? p1Token : p2Token;
+            futures.add(pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                return mockMvc.perform(post("/api/v1/appointments")
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                          "doctorId": %d,
+                                          "date": "%s",
+                                          "time": "14:00:00",
+                                          "reason": "Concurrent slot"
+                                        }
+                                        """.formatted(doctorId, concurrentDate)))
+                        .andReturn()
+                        .getResponse()
+                        .getStatus();
+            }));
+        }
+
+        ready.await();
+        start.countDown();
+        int createdCount = 0;
+        int conflictCount = 0;
+        for (Future<Integer> f : futures) {
+            int code = f.get(10, TimeUnit.SECONDS);
+            if (code == 201) createdCount++;
+            else if (code == 409) conflictCount++;
+        }
+        pool.shutdown();
+
+        assertEquals(1, createdCount, "Exactly 1 concurrent booking should succeed");
+        assertEquals(threads - 1, conflictCount, "Remaining concurrent bookings should return 409 Conflict");
     }
 
     private String loginAndGetToken(String username, String password) throws Exception {
